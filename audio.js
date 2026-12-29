@@ -1,6 +1,6 @@
 // All sound is synthesised; there are no audio files.
 let ac,master,noise,g={},on=true;
-export function start(){ if(ac){ac.resume();return}
+export function start(){ if(ac){wakeUp();return}
  try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch{return}
  master=ac.createGain();master.gain.value=on?.7:0;master.connect(ac.destination);
  const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b;
@@ -14,7 +14,7 @@ export function start(){ if(ac){ac.resume();return}
  let c=0;setInterval(()=>{c=(c+1)%ch.length;os.forEach((o,i)=>o.frequency.setTargetAtTime(ch[c][i],ac.currentTime,2.2));if(Math.random()<.7)tone(ch[c][2+(Math.random()*2|0)]*4,3.5,.025,'sine',.3)},13000)}
 export const level=(k,v)=>{if(g[k])g[k].setTargetAtTime(v,ac.currentTime,.06)};
 export const motor=(v,f)=>{if(g.motor){g.motor.setTargetAtTime(v,ac.currentTime,.1);g.motorF.setTargetAtTime(f,ac.currentTime,.1)}};
-export function tone(f,len=.2,v=.12,type='sine',at=.005,to){if(!ac)return;const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(v,t+at);q.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(q).connect(master);o.start(t);o.stop(t+len+.05)}
+export function tone(f,len=.2,v=.12,type='sine',at=.005,to){if(!ac||ac.state!=='running')return;const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(v,t+at);q.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(q).connect(master);o.start(t);o.stop(t+len+.05)}
 export const step=()=>tone(70,.12,.16,'sine',.004,38);
 export const coin=()=>{tone(880,.16,.06);setTimeout(()=>tone(1318,.25,.06),70)};
 export const buy=()=>{[440,554,659,880].forEach((f,i)=>setTimeout(()=>tone(f,.3,.07,'triangle'),i*65))};
@@ -22,4 +22,6 @@ export const nope=()=>tone(150,.18,.09,'square',.005,110);
 export const thump=()=>{tone(95,.9,.5,'sine',.004,26);tone(320,.3,.08,'triangle',.004,60)};
 export const wake=()=>{tone(55,5,.3,'sine',.4);[220,277,330,440,554,659,880].forEach((f,i)=>setTimeout(()=>tone(f,3.2,.075,'sine',.02),i*190))};
 export function mute(){on=!on;if(master)master.gain.setTargetAtTime(on?.7:0,ac.currentTime,.05);return on}
-export const sleep=h=>{if(ac)h?ac.suspend():ac.resume()};
+export const sleep=h=>{if(ac)(h?ac.suspend():ac.resume()).catch(()=>{})};
+// after a phone call or Siri, iPhones leave sound stopped until the next touch
+export const wakeUp=()=>{if(ac&&ac.state!=='running'&&ac.state!=='closed')ac.resume().catch(()=>{})};

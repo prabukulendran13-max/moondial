@@ -3,7 +3,7 @@ export const RANKS=['New hire','Sweeper','Dust hand','Crater hand','Night porter
 export const rankXP=r=>Math.round(70*Math.pow(r,1.85));
 // id, group, name, what it does, cost of each level, rank needed for level 1 (+1 rank per later level when step=1)
 export const UPS=[
- {id:'width',g:'Brush',n:'Wider brush',d:'Sweep a broader path with every pass.',c:[25,70,180,420,950],r:0},
+ {id:'width',g:'Brush',n:'Wider brush',d:'Sweep a broader path with every pass. Widens the vacuum too.',c:[25,70,180,420,950],r:0},
  {id:'grit',g:'Brush',n:'Harder bristles',d:'Cuts tougher crust. Works for every tool you own.',c:[90,380,1100,3200,7000],r:1},
  {id:'power',g:'Brush',n:'Spin motor',d:'Brush and vacuum strip dust faster.',c:[60,200,600,1500],r:1},
  {id:'tank',g:'Suit',n:'Bigger tank',d:'Carry more dust before you have to sell.',c:[30,90,240,600,1400,3000],r:0},
@@ -26,7 +26,8 @@ export const JOBS=[
  ['Wake 3 sections','woken',3,350],['Thump 15 times','thumps',15,320],['Collect 3,000 kg','kg',3000,450],['Drones clean 400 kg','dronekg',400,500],
  ['Find 6 relics','relics',6,600],['Drive 3 km','drive',3000,700],['Buy 20 upgrades','bought',20,700],['Rover sweeps 1,500 kg','rovkg',1500,900],
  ['Turn the dial','days',1,1200],['Find 12 relics','relics',12,1200],['Collect 12,000 kg','kg',12000,1500],['Buy 35 upgrades','bought',35,2000],
- ['Turn the dial 3 times','days',3,3000],['Find all 24 relics','relics',24,5000],['Collect 40,000 kg','kg',40000,8000]].map(([n,k,t,pay])=>({n,k,t,pay}));
+ ['Turn the dial 3 times','days',3,3000],['Find all 24 relics','relics',24,5000],['Collect 40,000 kg','kg',40000,8000],['Wake 25 sections','woken',25,9000],['Drones clean 15,000 kg','dronekg',15000,9000],['Rover sweeps 15,000 kg','rovkg',15000,9000],
+ ['Spend 20 minutes off the ground','air',1200,8000],['Walk 42 km, a full marathon','walk',42000,12000],['Buy all 57 upgrades','bought',57,20000],['Thump 300 times','thumps',300,15000],['Turn the dial 10 times','days',10,40000],['Collect 150,000 kg','kg',150000,60000]].map(([n,k,t,pay])=>({n,k,t,pay}));
 // name, note, shape. Eight are buried on each of the first three days.
 export const RELICS=[
  ['Bent spoon','Someone had soup here. Nobody has ever had soup here.','spoon'],['Golf ball','Still travelling, technically.','ball'],['Brass gear','Eleven teeth. The dial is missing none.','gear'],['Stopped watch','Both hands point at Earth.','watch'],
@@ -42,4 +43,6 @@ export const DAYS=[
  {n:'Dusk',sun:[.88,.15,-.40],i:17,col:'#ffe0c0',amb:.45,earth:.7},
  {n:'Earthlit night',sun:[.2,-.5,.8],i:0,col:'#ffffff',amb:.5,earth:3.4}];
 export const WAKE=['The first line lights. Something under you ticks once.','A second ring lifts. The shadow on the floor moves by itself.','The dial has started counting. It does not say from what.','Four rings turning. Earth seems to be listening.','Your footprints from this morning are pointing the other way.','One more. The whole crater is humming through your boots.','Every ring is awake. Go to the centre and turn the dial.'];
+// First-time tips, shown once when something is bought. [title, phone text, keyboard text]
+export const TIPS={vac:['Dust vacuum','Tap Tool to swap to it. Look at dust and it pulls it in from a distance, faster than your broom.','Press 2, then hold the left button.'],jet:['Jetpack','Jump and keep holding Jump to fly. The white bar is your fuel.','Hold Space in the air.'],lamp:['Helmet lamp','Tap Lamp to switch it on. You will need it on the dark day.','Press L.'],scan:['Relic scanner','Yellow dots on the map are buried relics. Sweep there to dig them up.',''],thump:['Thumper','Tap Thump to blast a ring of dust into your tank. It needs a few seconds to recharge.','Press Q.'],cannon:['Cargo cannon','When your tank is full, tap Fire. No more walking back to sell.','Press F when your tank is full.'],rover:['Sweeper rover','It is parked by the lander. Follow the arrow, walk up to it and tap Drive.','Walk up to it and press E.'],drone:['Sweeper drone','It cleans and sells on its own. You will see it as a blue dot on the map.',''],grit:['Harder bristles','Darker sections of the map have tough crust. Some of them just opened up to you.','']};
 export const HARD=['Loose dust','Packed dust','Crust','Glassed crust','Black glass','Star iron'];

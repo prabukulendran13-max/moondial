@@ -9,13 +9,13 @@
 <canvas id="view" aria-label="Game view"></canvas><div id="visor"></div><div id="fade"></div>
 <div id="hud" hidden>
  <section id="purse"><strong id="cash">$0</strong><div id="rank"></div><i class="bar"><b id="xp"></b></i></section>
- <section id="jobs"></section>
  <canvas id="map" width="292" height="292" aria-label="Map of the dial"></canvas><div id="where"></div>
  <section id="tankbox"><div id="tools"></div><div class="row"><span>Dust tank</span><span id="load"></span></div><i class="bar"><b id="tank"></b></i><i class="bar fuel" id="fuelbox" hidden><b id="fuel"></b></i></section>
- <div id="cross"></div><div id="tip" role="status"></div><div id="toast" role="status"></div><div id="big" role="status"></div>
- <div id="cards"></div>
+ <div id="ghost"></div><div id="cross"></div>
+ <div id="mid"><section id="jobs"></section><div id="big" role="status" hidden></div><section id="coach" hidden role="status"><div class="row"><small id="cstep"></small><button id="cskip">Skip</button></div><b id="ct"></b><p id="cd"></p><i class="bar"><b id="cbar"></b></i><button id="cok" hidden></button></section><div id="way" hidden><i id="arrow"></i><span id="dist"></span></div><div id="toast" role="status" hidden></div><div id="tip" role="status"></div><div id="cards"></div></div>
  <div id="touch" hidden><div id="stick"><b></b></div><div id="acts"><button data-k="auto" class="on">Sweep</button><button data-k="Space">Jump</button><button data-k="swap" data-u="vac">Tool</button><button data-k="KeyF" data-u="cannon">Fire</button><button data-k="KeyQ" data-u="thump">Thump</button><button data-k="KeyL" data-u="lamp">Lamp</button></div><button id="shopb">Shop</button><button id="ctx" hidden></button></div>
 </div>
 <main id="title"><h1>Moondial</h1><p>Something enormous is buried in this crater. You have a broom.</p><button id="start" disabled>Waking the lander</button><p id="hint">Best with a mouse, a keyboard and headphones</p></main>
 <dialog id="shop"><header><h2 id="shopt">Lander supply</h2><strong id="cash2"></strong><button id="close">Back to work</button></header><nav id="tabs"></nav><div id="page"></div></dialog>
-<script type="module" src="main.js"></script><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");navigator.storage?.persist?.()</script></body></html>
+<script>addEventListener("error",e=>{const b=document.getElementById("start");if(b.disabled&&e.message&&!window.moondial)b.textContent="This phone could not start the 3D graphics"})</script>
+<script type="module" src="main.js"></script><script>if("serviceWorker"in navigator){const w=navigator.serviceWorker,had=w.controller;w.register("sw.js",{updateViaCache:"none"}).then(r=>{r?.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(!document.hidden)r?.update().catch(()=>{})})}).catch(()=>{});w.addEventListener("controllerchange",()=>{if(!had)return;if(document.getElementById("hud").hidden)location.reload();else window.moondial?.updated()})}navigator.storage?.persist?.()</script></body></html>

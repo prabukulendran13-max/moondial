@@ -83,7 +83,7 @@ function stars(){const W=4096,H=2048,c=document.createElement('canvas');c.width=
 
 /* ---- shared sky, also mirrored in the polished floor ---- */
 export const U={uStars:{value:null},uEarth:{value:null},uCloud:{value:null},uNight:{value:null},uEarthDir:{value:new V(.30,.42,-.86).normalize()},uSun:{value:new V()},uSunI:{value:1},uT:{value:0},
- uDust:{value:tex.dust},uDepth:{value:tex.depth},uDet:{value:null},uPat:{value:null},uAwake:{value:new Float32Array(7)},uInlay:{value:new THREE.Color('#ffb454')},uWave:{value:new THREE.Vector4(0,0,-9,0)}};
+ uDust:{value:tex.dust},uDepth:{value:tex.depth},uDet:{value:null},uPat:{value:null},uAwake:{value:new Float32Array(7)},uInlay:{value:new THREE.Color('#ffb454')},uHard:{value:new Float32Array(7)},uWave:{value:new THREE.Vector4(0,0,-9,0)}};
 const SKY=`uniform sampler2D uStars,uEarth,uCloud,uNight;uniform vec3 uEarthDir,uSun;uniform float uT,uSunI;
 vec3 skyCol(vec3 d,float sharp){vec2 suv=vec2(atan(d.z,d.x)/6.28318+.5,acos(clamp(d.y,-1.,1.))/3.14159);vec3 c=pow(textureLod(uStars,suv,0.).rgb,vec3(1.15))*1.5;
  const float S=.150;vec3 e=uEarthDir,rt=normalize(cross(e,vec3(0,1,0))),up=cross(rt,e);float f=dot(d,e);vec2 q=vec2(dot(d,rt),dot(d,up))/S;float r=length(q);vec3 es=normalize(rt*-.62+up*.35-e*.72);
@@ -94,8 +94,8 @@ vec3 skyCol(vec3 d,float sharp){vec2 suv=vec2(atan(d.z,d.x)/6.28318+.5,acos(clam
  float s=dot(d,uSun);if(uSunI>0.){c+=vec3(1.,.96,.88)*(smoothstep(.99985,.99993,s)*20.*sharp+pow(max(s,0.),900.)*1.6+pow(max(s,0.),60.)*.10);}
  return c;}`;
 function surface(mat,floor){mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
- s.vertexShader='varying vec3 vW;uniform sampler2D uDust,uDepth;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;${floor?'vec2 du=(position.xz+48.)/96.;transformed.y=texture2D(uDust,du).r*texture2D(uDepth,du).r*.8;':''}vW=transformed;`);
- s.fragmentShader=`varying vec3 vW;uniform sampler2D uDust,uDepth,uDet,uPat;uniform float uAwake[7];uniform vec3 uInlay;uniform vec4 uWave;\n${SKY}
+ s.vertexShader='varying vec3 vW;uniform sampler2D uDust,uDepth;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;${floor?'vec2 du=(position.xz+48.)/96.;float bl=texture2D(uDust,du).r*.2;for(int i=0;i<8;i++){float a=float(i)*.785398;bl+=texture2D(uDust,du+vec2(cos(a),sin(a))*.0026).r*.1;}transformed.y=bl*texture2D(uDepth,du).r*.8;':''}vW=transformed;`);
+ s.fragmentShader=`varying vec3 vW;uniform sampler2D uDust,uDepth,uDet,uPat;uniform float uAwake[7];uniform float uHard[7];uniform vec3 uInlay;uniform vec4 uWave;\n${SKY}
  float hD(vec2 p){vec2 u=(p+48.)/96.;return texture2D(uDust,u).r*texture2D(uDepth,u).r*.8;}\n`+s.fragmentShader.replace('#include <emissivemap_fragment>',`
  vec2 p=vW.xz;float rr=length(p),cd=length(vW-cameraPosition);
  vec4 d1=texture2D(uDet,p*.31),d2=texture2D(uDet,p*.057+.3),d3=texture2D(uDet,p*.011+.7);
@@ -107,7 +107,7 @@ function surface(mat,floor){mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  float e=.10;vec2 g=vec2(hD(p+vec2(e,0))-hD(p-vec2(e,0)),hD(p+vec2(0,e))-hD(p-vec2(0,e)))/(2.*e);
  vec3 nD=normalize(vec3(-g.x+dn.x,1.,-g.y+dn.y));vec3 nF=normalize(vec3(dn.x*.012,1.,dn.y*.012));
  vec4 pt=texture2D(uPat,(p+48.)/96.);float w=max(fwidth(pt.r),.02);float inl=smoothstep(.5-w,.5+w,pt.r)*exp(-cd*.004)+pt.r*(1.-exp(-cd*.004));float jo=pt.g*(1.-inl);
- float ang=mod(atan(p.x,p.y)+.5235988+6.2831853,6.2831853)/1.0471976;int si=rr<9.?6:int(min(ang,5.));float aw=0.;for(int i=0;i<7;i++)if(i==si)aw=uAwake[i];
+ float ang=mod(atan(p.x,p.y)+.5235988+6.2831853,6.2831853)/1.0471976;int si=rr<9.?6:int(min(ang,5.));float aw=0.,hd=0.;for(int i=0;i<7;i++)if(i==si){aw=uAwake[i];hd=uHard[i];}dustC*=mix(vec3(1.),vec3(.60,.56,.55)*(.85+.4*d2.z),hd);
  float tile=fract(sin(dot(floor(vec2(rr/1.9,ang*rr*.4)),vec2(12.99,78.2)))*43758.5);
  vec3 stone=mix(vec3(.020,.026,.046),vec3(.040,.050,.078),d2.z*.8+tile*.35);stone+=vec3(.05,.06,.09)*smoothstep(.62,.66,d2.z+.2*(d1.z-.5))*smoothstep(.72,.66,d2.z+.2*(d1.z-.5));stone*=1.-jo*.7;
  vec3 clr=mix(stone,pow(uInlay,vec3(1.4))*.62+vec3(.05),inl);float film=smoothstep(0.,.12,fr);
@@ -115,12 +115,12 @@ function surface(mat,floor){mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  roughnessFactor=mix(mix(.22,.30,inl)+jo*.4,.97,max(amt,film*.6));metalnessFactor=mix(inl*.9,0.,amt);
  vec3 nW=normalize(mix(nF,nD,amt));normal=normalize((viewMatrix*vec4(nW,0.)).xyz);
  vec3 vd=normalize(vW-cameraPosition),rf=reflect(vd,normalize(mix(nF,vec3(0,1,0),.4)));float fz=.16+.84*pow(1.-max(0.,dot(-vd,nF)),4.);
- vec3 sk=vec3(0.);if(amt<.98)sk=skyCol(rf,0.);sk=mix(vec3(.05,.048,.045)*min(1.,uSunI*.12+.12),sk,smoothstep(.13,.2,rf.y+.05*(d3.z-.5)));
+ vec3 sk=vec3(0.);if(amt<.98)sk=min(skyCol(rf,0.),vec3(1.05));sk=mix(vec3(.05,.048,.045)*min(1.,uSunI*.12+.12),sk,smoothstep(.13,.2,rf.y+.05*(d3.z-.5)));
  totalEmissiveRadiance+=sk*fz*(1.-max(amt,film*.8))*(1.-jo*.6)*mix(vec3(1.),uInlay*1.2,inl);
  float pulse=.75+.25*sin(uT*1.3-rr*.35);float wv=exp(-abs(rr-uWave.x)*.7)*uWave.y;
  totalEmissiveRadiance+=pow(uInlay,vec3(1.35))*inl*(1.-amt)*(.05+aw*1.25*pulse+wv*3.);totalEmissiveRadiance+=uInlay*wv*.10*(1.-amt);
  `:`diffuseColor.rgb=dustC;roughnessFactor=.98;metalnessFactor=0.;vec3 gn=inverseTransformDirection(normal,viewMatrix);normal=normalize((viewMatrix*vec4(normalize(gn+vec3(dn.x,0.,dn.y)*.9),0.)).xyz);`}
- #include <emissivemap_fragment>`).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+(floor?'reflectedLight.directSpecular=min(reflectedLight.directSpecular*.35,vec3(.55));reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular*.6,vec3(.5));':''))};mat.customProgramCacheKey=()=>'moon'+floor;return mat}
+ #include <emissivemap_fragment>`).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+(floor?'reflectedLight.directSpecular=min(reflectedLight.directSpecular*.07,vec3(.32));reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular*.6,vec3(.5));':'')+'float mxl=max(reflectedLight.directDiffuse.r,.0001);reflectedLight.directDiffuse*=min(1.,(.85+.15*(1.-exp(-max(mxl-.85,0.))))/mxl);')};mat.customProgramCacheKey=()=>'moon'+floor;return mat}
 
 export let groundMat;
 export async function build(scene,low,progress){
@@ -129,7 +129,7 @@ export async function build(scene,low,progress){
  progress('Placing 15,000 stars');await new Promise(r=>setTimeout(r,20));U.uStars.value=stars();
  progress('Laying the dial');await new Promise(r=>setTimeout(r,20));U.uPat.value=pattern(low?2048:4096);U.uDet.value=detail();
  progress('Raising the crater wall');await new Promise(r=>setTimeout(r,20));
- const seg=low?220:400,fg=new THREE.PlaneGeometry(SIZE,SIZE,seg,seg);fg.rotateX(-Math.PI/2);const floor=new THREE.Mesh(fg,surface(new THREE.MeshStandardMaterial(),true));floor.frustumCulled=false;floor.receiveShadow=true;scene.add(floor);
+ const seg=low?320:400,fg=new THREE.PlaneGeometry(SIZE,SIZE,seg,seg);fg.rotateX(-Math.PI/2);const floor=new THREE.Mesh(fg,surface(new THREE.MeshStandardMaterial(),true));floor.frustumCulled=false;floor.receiveShadow=true;scene.add(floor);
  const A=low?200:360,rs=[];for(let r=46;r<1500;r*=r<115?1.0105:r<260?1.03:1.05)rs.push(r);const pos=[],ix=[];rs.forEach((r,j)=>{for(let i=0;i<=A;i++){const a=i/A*Math.PI*2,x=Math.sin(a)*r,z=Math.cos(a)*r;pos.push(x,outerH(x,z),z);if(j&&i<A){const a0=(j-1)*(A+1)+i,b0=j*(A+1)+i;ix.push(a0,b0,a0+1,b0,b0+1,a0+1)}}});
  const og=new THREE.BufferGeometry();og.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));og.setIndex(ix);og.computeVertexNormals();const outer=new THREE.Mesh(og,groundMat=surface(new THREE.MeshStandardMaterial(),false));outer.receiveShadow=true;scene.add(outer);
  const dome=new THREE.Mesh(new THREE.SphereGeometry(2500,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:U,vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SKY+'varying vec3 vD;void main(){gl_FragColor=vec4(skyCol(normalize(vD),1.),1.);}'}));dome.frustumCulled=false;dome.renderOrder=-10;scene.add(dome);
