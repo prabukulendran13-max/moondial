@@ -8,6 +8,8 @@ Phone-first 3D game, played from a Home Screen icon. Pushing to `main` publishes
 3. `node tools/update.cjs OLD_FOLDER` where OLD_FOLDER is the version now live: the save must carry over and the second open must show the new version
 4. After pushing, check that the live `sw.js` shows the new version
 
+`node tools/look.cjs OUT.jpg STATE.json "x,z,yaw,pitch,tool;..."` takes stills of chosen views, for example the dark day.
+
 `node tools/play.cjs NAME SECONDS portrait|land|safari [state.json]` plays with real touch events and records two frames per second. Look at the frames, not only the log: the log missed a cut-off rank name, a broom as wide as the phone and a burnt-out sun reflection.
 
 ## Rules learned the hard way
@@ -20,10 +22,17 @@ Phone-first 3D game, played from a Home Screen icon. Pushing to `main` publishes
 - **Saves:** treat every save as damaged until `tidy()` has checked it. Deleting the icon deletes the save, so the backup code must keep working across versions.
 - **Tutorial progress** is separate from lifetime totals, so replaying it never changes them.
 - **Sound:** iPhones stop sound after a call. The next touch must restart it.
+- **Buttons must act on touch, not click** (`tapOn`). Phones send no click for a second finger, so while one thumb walked, Shop, Drive and "Got it" did nothing.
+- **A small message under a big one is never seen.** `#hud.loud` hides it. Put what matters in the big message.
+- **Anything new and solid** can push the player into something else. `break.cjs d` gets out of the rover beside walls to catch that.
+- **Keep drawing light.** Wrap new models in `MD.bake()` and use `many()` for copies. Parts that move must be named in `userData`. `break.cjs r` prints the draw count (228 in the busiest direction).
+- **There must always be something left to buy.** Check with a finished save, not only a new one.
 - **Tell the player where to look** when something changes. "I don't see any difference" is a bug report.
 
 ## Test mistakes to avoid
 - Lifting one of two fingers needs `touchEnd` and then pressing the other again, or buttons stay held.
 - Stopped tests can leave servers running on old files. Each test starts its own server on a free port.
 - Give long recordings a copy of the files (`ROOT=...`), or edits made meanwhile change the test.
+- Parallel runs must not share temp files. Three photo runs once overwrote each other and looked fine.
+- A test for a fault must fail on the old version first. One leg-collision test passed on both.
 - Check that the bot is playing. It once stood still for two minutes with a clean log.
