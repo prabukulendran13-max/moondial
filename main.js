@@ -95,15 +95,17 @@ if(touch){document.documentElement.classList.add('touch');const s=$('stick'),b=s
  cv.addEventListener('pointerdown',e=>{if(!playing)return;try{cv.setPointerCapture(e.pointerId)}catch{}const left=e.clientX<innerWidth*.48&&e.clientY>innerHeight*.3&&![...ids.values()].some(q=>q.left);ids.set(e.pointerId,{left,x:e.clientX,y:e.clientY});if(left){const h=$('hud').getBoundingClientRect();s.style.cssText=`left:${e.clientX-h.left-62}px;top:${e.clientY-h.top-62}px;bottom:auto`}});
  cv.addEventListener('pointermove',e=>{const q=ids.get(e.pointerId);if(!q||!playing)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;if(q.left){const l=Math.max(1,Math.hypot(dx,dy)/52);jx=dx/52/l;jy=dy/52/l;b.style.transform=`translate(${jx*40}px,${jy*40}px)`}else{look(dx,dy,.0052);q.x=e.clientX;q.y=e.clientY}});
  const end=e=>{const q=ids.get(e.pointerId);ids.delete(e.pointerId);if(q?.left)home()};dropThumbs=()=>{ids.clear();home()};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
- document.querySelectorAll('#acts button').forEach(q=>{const k=q.dataset.k,off=()=>{K[k]=0};q.onpointerdown=e=>{e.preventDefault();if(k==='auto'){auto=!auto;toast(auto?'Sweeping by itself':'Sweeping paused')}else if(k==='swap')swap();else{K[k]=1;press(k)}const u=k==='Space'?'jet':q.dataset.u;newBtn.delete(u)};q.onpointerup=q.onpointercancel=q.onpointerleave=off});
- $('shopb').onclick=openShop;$('ctx').onclick=interact;document.addEventListener('gesturestart',e=>e.preventDefault())}
+ document.querySelectorAll('#acts button').forEach(q=>{const k=q.dataset.k,off=()=>{K[k]=0};q.onpointerdown=e=>{e.preventDefault();if(k==='auto'){auto=!auto;toast(auto?'Sweeping by itself':'Sweeping paused')}else if(k==='swap')swap();else{K[k]=1;press(k)}const u=k==='Space'?'jet':q.dataset.u;newBtn.delete(u);if(tips[0]===u){tips.shift();tipOn=false}};q.onpointerup=q.onpointercancel=q.onpointerleave=off});
+ setTimeout(()=>{tapOn($('shopb'),openShop);tapOn($('ctx'),interact)});document.addEventListener('gesturestart',e=>e.preventDefault())}
 function applyGfx(){if(S.smooth){pr=Math.min(devicePixelRatio||1,1);bloom.enabled=false;sun.castShadow=false}else{pr=Math.min(devicePixelRatio||1,low?1.6:1.75);bloom.enabled=true;sun.castShadow=true;slow=0}size()}
 const swap=()=>{if(up('vac')){P.tool=3-P.tool;A.tone(520,.06,.05,'triangle')}};
 function press(c){if(c==='Digit1')P.tool=1;if(c==='Digit2'&&up('vac'))P.tool=2;if(c==='KeyB'||c==='Tab')openShop();if(c==='KeyL'&&up('lamp'))P.lamp=!P.lamp;if(c==='KeyM')toast(A.mute()?'Sound on':'Sound off');
  if(c==='KeyF')fire();if(c==='KeyQ')thump();if(c==='KeyE')interact()}
 
 /* ---- coach: the tutorial, then one tip for each new thing ---- */
-const newBtn=new Set(),tips=[];
+const newBtn=new Set(),tips=[];let tipOn=false;
+// Phones send no click for a second finger, so while one thumb walks, buttons must act on the touch itself.
+function tapOn(e,fn){e.onclick=fn;e.addEventListener('touchend',v=>{v.preventDefault();const t=v.changedTouches[0],r=e.getBoundingClientRect();if(t.clientX>r.left-12&&t.clientX<r.right+12&&t.clientY>r.top-12&&t.clientY<r.bottom+12)fn(v)},{passive:false})}
 const TUT=[{t:'Look around',d:touch?'Drag your right thumb across the screen.':'Click the view, then move the mouse.',g:'look',p:()=>tv.look/1.3},
  {t:'Walk',d:touch?'Press on the left side and push your thumb up.':'Hold W to walk. A, S and D work too.',g:'walk',p:()=>tv.walk/5},
  {t:'Sweep up dust',d:touch?'Walk over the grey dust. Your broom sweeps by itself and fills your tank.':'Hold the left mouse button and walk over the grey dust until your tank is full.',p:()=>tv.sold?1:S.load/(cap()*.97)},
@@ -111,13 +113,13 @@ const TUT=[{t:'Look around',d:touch?'Drag your right thumb across the screen.':'
  {t:'Buy your first upgrade',d:touch?'Tap the orange Shop button and buy the Wider brush.':'Press B and buy the Wider brush.',flag:1,p:()=>tv.bought||(tv.shop&&!$('shop').open&&(S.st.bought||!shopReady()))?1:0},
  {t:'Now wake the dial',d:'Clear a whole section of the map and it lights up. Start with the light grey ones. Dark ones need harder bristles from the shop.',ok:'Got it'}];
 let coachKey='';
-function coach(){const h=$('hud'),c=$('coach');let q=null;if(S.tut<TUT.length){q=TUT[S.tut];if(q.p&&q.p()>=1){S.tut++;tv.look=tv.walk=0;A.coin();buzz(30);save();q=TUT[S.tut]}}else if(tips.length)q=TIPS[tips[0]]&&{t:TIPS[tips[0]][0],d:touch?TIPS[tips[0]][1]:TIPS[tips[0]][2]||TIPS[tips[0]][1],ok:'Got it',tip:1};
+function coach(){const h=$('hud'),c=$('coach');let q=null;if(S.tut<TUT.length){q=TUT[S.tut];if(q.p&&q.p()>=1){S.tut++;tv.look=tv.walk=0;A.coin();buzz(30);save();q=TUT[S.tut]}}else if(tips.length&&(tipOn||($('big').hidden&&$('toast').hidden&&!$('cards').children.length))&&(tipOn=true))q=TIPS[tips[0]]&&{t:TIPS[tips[0]][0],d:touch?TIPS[tips[0]][1]:TIPS[tips[0]][2]||TIPS[tips[0]][1],ok:'Got it',tip:1};
  h.dataset.tut=S.tut;h.classList.toggle('coached',!!q);h.classList.toggle('ask',!!q?.ok);c.hidden=!q;const g=q?.g&&touch?q.g:'';if($('ghost').className!==g)$('ghost').className=g;if(!q){coachKey='';return}
  const k=S.tut+q.t;if(k!==coachKey){coachKey=k;$('ct').textContent=q.t;$('cd').textContent=q.d;$('cok').hidden=!q.ok;$('cok').textContent=q.ok||'';$('cskip').hidden=!!q.tip||S.tut>=TUT.length-1;$('cstep').textContent=q.tip?'New':`Step ${S.tut+1} of ${TUT.length}`;}
  $('cbar').parentElement.hidden=!q.p||!!q.flag;if(q.p)$('cbar').style.width=clamp(q.p())*100+'%'}
 function learned(id){if(TIPS[id]&&!S.tips.includes(id)){S.tips.push(id);tips.push(id)}if(up(id)===1&&['vac','jet','lamp','thump'].includes(id))newBtn.add(id)}
-$('cok').onclick=()=>{if(S.tut<TUT.length){S.tut=TUT.length;S.money+=50;A.buy();card('Training done','A $50 bonus to get you going')}else tips.shift();save();coach()};
-$('cskip').onclick=()=>{S.tut=TUT.length;save();coach()};
+tapOn($('cok'),()=>{if(S.tut<TUT.length){S.tut=TUT.length;S.money+=50;A.buy();card('Training done','A $50 bonus to get you going')}else{tips.shift();tipOn=false}save();coach()});
+tapOn($('cskip'),()=>{S.tut=TUT.length;save();coach()});
 
 /* ---- messages ---- */
 let tt,bt,bigT=0;function toast(s,ms=2600){if(S.tut<TUT.length)return;$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,ms)}
@@ -198,13 +200,13 @@ function hud(near){const r=rankOf(S.xp);$('cash').textContent=fmt(S.money);$('ra
  $('jobs').innerHTML=JOBS.map((j,i)=>[j,i]).filter(([j,i])=>!S.jobs.includes(i)).slice(0,3).sort(([a],[b])=>touch?Math.min(1,(S.st[b.k]||0)/b.t)-Math.min(1,(S.st[a.k]||0)/a.t):0).map(([j])=>{const v=Math.min(j.t,S.st[j.k]||0);return`<section><div><span>${j.n}</span><em>${fmt(j.pay*(1+.5*up('bonus')))}</em></div><i class="bar"><b style="width:${v/j.t*100}%"></b></i></section>`}).join('');
  const rr=Math.hypot(P.x,P.z);let w=D().n;if(rr<46){const s=rr<9?6:W.sector(P.x,P.z),p=100*(1-W.left[s]/W.full[s]);w=S.awake[s]?'Section awake':`${HARD[W.HARDBASE[s]+Math.min(S.day,2)]}, ${Math.floor(Math.min(99,p/(1-spare())))}% clean`}$('where').textContent=w;
  let t='';if(P.driving)t=!touch&&Math.abs(R.v)<.4?'W A S D to drive, E to get out':'';else if(up('rover')&&Math.hypot(P.x-R.x,P.z-R.z)<3.2)t=touch?'':'Press E to drive';else if(woken()===7&&rr<7)t=touch?'':'Press E to turn the dial';else if(near&&S.load<=0)t=touch?(shopReady()?'You can afford an upgrade. Tap Shop.':''):shopReady()?'Press B: you can afford an upgrade':'Press B to see upgrades';;if(touch&&!auto&&!P.driving&&S.load<cap()&&dustAhead(Math.sin(P.yaw),Math.cos(P.yaw)))t='Sweeping is off. Tap Sweep to turn it on.';coach();if(performance.now()<bigT||!$('toast').hidden||!$('coach').hidden)t='';$('tankbox').hidden=P.driving;
- {const w=P.driving?null:S.load>=cap()*.97&&!near?['Lander',LX,LZ-5.2]:woken()===7&&rr>7?['Centre of the dial',0,0]:up('rover')&&!S.st.drive&&Math.hypot(P.x-R.x,P.z-R.z)>3.2?['Rover',R.x,R.z]:null;if(S.tut!==3&&$('hud').classList.contains('coached')&&w)$('way').hidden=true;else $('way').hidden=!w;$('hud').classList.toggle('full',!!w);if(w){const dx=w[1]-P.x,dz=w[2]-P.z;$('arrow').style.transform=`rotate(${-(Math.atan2(-dx,-dz)-P.yaw)}rad)`;$('dist').textContent=`${w[0]} ${Math.round(Math.hypot(dx,dz))} m`}}
+ {const w=P.driving?(woken()===7&&Math.hypot(R.x,R.z)>8?['Centre of the dial',0,0]:null):S.load>=cap()*.97&&!near?['Lander',LX,LZ-5.2]:woken()===7&&rr>7?['Centre of the dial',0,0]:up('rover')&&!S.st.drive&&Math.hypot(P.x-R.x,P.z-R.z)>3.2?['Rover',R.x,R.z]:null;if(S.tut!==3&&$('hud').classList.contains('coached')&&w)$('way').hidden=true;else $('way').hidden=!w;$('hud').classList.toggle('full',!!w);if(w){const o=P.driving?R:P,dx=w[1]-o.x,dz=w[2]-o.z;$('arrow').style.transform=`rotate(${-(Math.atan2(-dx,-dz)-o.yaw)}rad)`;$('dist').textContent=`${w[0]} ${Math.round(Math.hypot(dx,dz))} m`}}
  $('tip').textContent=t;if(touch){document.querySelectorAll('#acts button').forEach(b=>{const u=b.dataset.u,k=b.dataset.k;b.hidden=(u&&!up(u))||(P.driving&&k!=='KeyL');b.className=((k==='auto'&&auto)||(k==='KeyL'&&P.lamp)?'on':'')+((k==='KeyF'?S.load>=cap()*.97:newBtn.has(k==='Space'?'jet':u))?' new':'');if(k==='KeyQ')b.textContent=cool>0?Math.ceil(cool):'Thump'});$('shopb').className=shopReady()?'go':'';const a=P.driving?'Get out':up('rover')&&Math.hypot(P.x-R.x,P.z-R.z)<3.2?'Drive':woken()===7&&rr<7?'Turn the dial':'';$('ctx').hidden=!a;if($('ctx').textContent!==a)$('ctx').textContent=a}}
 const need=u=>u.r+up(u.id),can=u=>up(u.id)<u.c.length&&S.money>=u.c[up(u.id)]&&rankOf(S.xp)>=need(u),shopReady=()=>UPS.some(can);
 
 /* ---- shop ---- */
 let tab='Upgrades';const TABS=['Upgrades','Jobs','Relics','Finishes','Controls'];
-function openShop(){document.exitPointerLock?.();use=false;for(const k in K)K[k]=0;$('shop').showModal();tv.shop=1;draw()}function closeShop(){$('shop').close();if(!touch)grab()}
+function openShop(){if($('shop').open)return;document.exitPointerLock?.();letGo();$('shop').showModal();tv.shop=1;draw()}function closeShop(){$('shop').close();if(!touch)grab()}
 $('close').onclick=closeShop;$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;draw();$('page').scrollTop=0}};
 let sure=false;
 function draw(){$('cash2').textContent=fmt(S.money);$('tabs').innerHTML=TABS.map(t=>`<button data-t="${t}" class="${t===tab?'on':''}">${t}</button>`).join('');const r=rankOf(S.xp);let h='';

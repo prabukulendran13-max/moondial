@@ -1,0 +1,29 @@
+# Moondial: notes for anyone working on this
+
+Phone-first 3D game, played from a Home Screen icon. Pushing to `main` publishes it. Run `python3 build.py` before every commit: it hashes the files into `version.js` and `sw.js`. Without it, installed phones keep the old copy.
+
+## Before pushing
+1. `python3 build.py`
+2. `tools/all.sh` (breaks saves, storage, sound, layouts, abuse, tutorial; about 3 minutes, in parallel parts)
+3. `node tools/update.cjs OLD_FOLDER` where OLD_FOLDER is the version now live: the save must carry over and the second open must show the new version
+4. After pushing, check that the live `sw.js` shows the new version
+
+`node tools/play.cjs NAME SECONDS portrait|land|safari [state.json]` plays with real touch events and records two frames per second. Look at the frames, not only the log: the log missed a cut-off rank name, a broom as wide as the phone and a burnt-out sun reflection.
+
+## Rules learned the hard way
+- **Target screen:** 402x874, installed, with 62 px at the top and 34 px at the bottom reserved. Also check 390x664 (Safari with its bars), 320x454, sideways, and iPad. A bug that blocked the tutorial only showed at 664.
+- **Messages:** every message goes in the `#mid` stack. Separate absolutely placed messages always ended up covering each other.
+- **Cards over the play area** must let touches through (`pointer-events:none`), except their buttons.
+- **No pulsing, camera zoom or slow motion.** Highlights are steady. No exclamation marks or em dashes in on-screen text. Short, plain sentences.
+- **An upgrade must feel better than what it replaces.** The first vacuum was slower than the broom. Measure with `tools/tools.cjs`.
+- **Keep changes to feel** (speed, look, jump) in their own commits.
+- **Saves:** treat every save as damaged until `tidy()` has checked it. Deleting the icon deletes the save, so the backup code must keep working across versions.
+- **Tutorial progress** is separate from lifetime totals, so replaying it never changes them.
+- **Sound:** iPhones stop sound after a call. The next touch must restart it.
+- **Tell the player where to look** when something changes. "I don't see any difference" is a bug report.
+
+## Test mistakes to avoid
+- Lifting one of two fingers needs `touchEnd` and then pressing the other again, or buttons stay held.
+- Stopped tests can leave servers running on old files. Each test starts its own server on a free port.
+- Give long recordings a copy of the files (`ROOT=...`), or edits made meanwhile change the test.
+- Check that the bot is playing. It once stood still for two minutes with a clean log.
