@@ -21,6 +21,13 @@ export const UPS=[
  {id:'dspeed',g:'Machines',n:'Drone tuning',d:'Every drone flies and cleans faster.',c:[900,4200,18000],r:6},
  {id:'feet',g:'Suit',n:'Sweeping boots',d:'Dust jumps into your tank as you walk over it. Levels widen the trail.',c:[4500,13000,32000],r:8},
  {id:'autof',g:'Machines',n:'Self-firing cannon',d:'Sends every full tank home by itself. Needs the cargo cannon.',c:[16000],r:10},
+ // big builds: 'rim' names the model in models.js, 'at' is [direction, distance, size], 'where' tells the player where to look
+ {id:'rlight',g:'The rim',n:'Rim lights',d:'Sixty lamps around the edge of the dial.',c:[24000],r:8,rim:'rimLights',where:'The rim lights are on. Look along the edge of the dial.'},
+ {id:'garden',g:'The rim',n:'Glass garden',d:'A dome full of green plants, close to the lander.',c:[60000],r:9,rim:'garden',at:[.62,58,5.1],where:'The glass garden is open. Follow the arrow to see it.'},
+ {id:'scope',g:'The rim',n:'Observatory',d:'A turning dome with a telescope inside.',c:[130000],r:10,rim:'observatory',at:[-.75,59,4],where:'The observatory is open. Follow the arrow to see it.'},
+ {id:'house',g:'The rim',n:'Lighthouse',d:'Fifteen metres tall, with a slow turning light.',c:[260000],r:11,rim:'lighthouse',at:[2.5,60,2.7],where:'The lighthouse is lit. Follow the arrow to see it.'},
+ {id:'rail',g:'The rim',n:'Crater railway',d:'A small train that circles the whole crater.',c:[480000],r:12,rim:'railway',where:'The railway is running. Look up at the crater wall.'},
+ {id:'halo',g:'The rim',n:'Halo',d:'A gold ring above the crater, lit in the colour of your dial.',c:[900000],r:14,rim:'halo',where:'The halo is up. Look at the sky.'},
  {id:'price',g:'Business',n:'Refinery',d:'Dust sells for 20% more per level.',c:[80,260,900,3400,13000],r:1},
  {id:'bonus',g:'Business',n:'Job contracts',d:'Jobs pay 50% more per level.',c:[300,1400,6000],r:4}];
 export const UPTOTAL=UPS.reduce((a,u)=>a+u.c.length,0);
