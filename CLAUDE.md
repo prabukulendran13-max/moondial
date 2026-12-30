@@ -29,7 +29,19 @@ Phone-first 3D game, played from a Home Screen icon. Pushing to `main` publishes
 - **There must always be something left to buy.** Check with a finished save, not only a new one.
 - **Tell the player where to look** when something changes. "I don't see any difference" is a bug report.
 
+## What a real iPhone recording taught us
+- **The phone can report a page that is too short.** Opened from the Home Screen, the game stopped 62 px above the bottom of the screen (measured in the video, the height of the status bar). `fullH()` draws the picture to the true height, and the buttons stay inside the reported height. Shop > Controls shows both numbers. No test browser does this by itself, so `play.cjs` and `break.cjs f` fake it.
+- **People look down.** The broom head sank through the floor below about -0.5 rad, and dust at the player's feet could not be reached. The broom now lands where you look (`reach`). It also rides over the kerb (`landing()`), and the lamp moves back so it does not glare on the broom.
+- **Say a thing once.** The "too hard" message came back every 6 seconds while the player was only passing by.
+- **A mark must end.** The Lamp button stayed orange for five minutes because it was never needed. Marks expire, or go when the thing has been used.
+- **Never show a job the player cannot do yet**, and show the one that is moving. One job sat on screen for the whole recording.
+- **The shop opens on what you can afford.** The player scrolled to the very bottom to find the one thing within budget. The list keeps its order until the shop is closed, so a second tap never buys something else.
+- **Explain at the moment it goes wrong.** The jetpack tip was tapped away in a second and the jetpack was never used. A short tap on Jump now says to keep holding.
+- **Thumbs start at the very edge of the screen.** Full speed left has to work from there.
+- It ran at a steady 60 frames a second in Low Power Mode and used about 2% battery in 8 minutes, screen recording included.
+
 ## Test mistakes to avoid
+- A test player that always looks ahead and always holds buttons properly misses what people do. Copy real habits into `play.cjs`.
 - Lifting one of two fingers needs `touchEnd` and then pressing the other again, or buttons stay held.
 - Stopped tests can leave servers running on old files. Each test starts its own server on a free port.
 - Give long recordings a copy of the files (`ROOT=...`), or edits made meanwhile change the test.
