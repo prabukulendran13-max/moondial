@@ -34,6 +34,8 @@ button{font:600 16px Chivo,sans-serif;color:var(--dark);background:var(--ink);bo
 
 /* a big moment gets the screen to itself */
 #hud.loud :is(#jobs,#toast),#hud.ask :is(#cards,#toast){display:none}
+#cards .off{display:none}
+@media(max-height:480px) and (orientation:portrait),(max-height:340px){.touch #big{font-size:17px;line-height:1.2;padding:7px 12px}.touch #way{padding:5px 12px 5px 9px;font-size:14px}.touch #mid{gap:6px}}
 /* the tutorial shows each part of the screen only once it is needed */
 #hud[data-tut="0"] :is(#map,#where,#shopb,#purse,#tankbox,#acts,#stick),#hud[data-tut="1"] :is(#map,#where,#shopb,#purse,#tankbox,#acts),#hud[data-tut="2"] :is(#map,#where,#shopb),#hud[data-tut="3"] #shopb{visibility:hidden}
 #hud[data-tut="4"] #shopb{box-shadow:0 0 0 5px rgba(255,122,60,.45)}
