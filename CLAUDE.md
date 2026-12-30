@@ -12,7 +12,19 @@ Phone-first 3D game, played from a Home Screen icon. Pushing to `main` publishes
 
 `node tools/play.cjs NAME SECONDS portrait|land|safari [state.json]` plays with real touch events and records two frames per second. Look at the frames, not only the log: the log missed a cut-off rank name, a broom as wide as the phone and a burnt-out sun reflection.
 
+`node tools/shots.cjs STAGE OUTDIR` (0 to 4) photographs one stage in 15 seconds: dusty, half clean, finished, from above.
+
+## How the game is put together
+- `STAGES` in `data.js` holds everything about a stage: texts, hardness, light, colours, the names of its seven sections (`parts`) and the radio messages. `goStage()` builds it, `travel(i)` goes there, `finish()` ends it.
+- Every finished section gets a `reveal()`: the camera leaves the player for 6 seconds, shows what woke up, says its name and what it does, then hands control back. A tap after 2.4 seconds skips it. Tests set `moondial.quick=true` to do without.
+- `when` remembers at what moment every spot got clean. `playFilm()` plays that back when a stage is finished.
+- `S.v` is the save version. Saves from before the stages (v 1 and 2) go on at stage 2 if their first dial was done.
+
 ## Rules learned the hard way
+- **Everything that appears needs a name and a reason.** The first version had an abstract pattern in the floor and a pillar that rose when a section was clean. The player: "that makes no sense" and "nobody knows what it means". Now each section is a picture you can name, and the camera introduces it.
+- **Never ask for the same work twice.** Finishing the dial used to bring the dust back on the same floor. That reads as losing your progress. A finished stage leads to a new place.
+- **Introduce helpers.** The player owned a drone for ten minutes and did not know it. A new drone now gets the camera, a name and one sentence.
+- **Say what an upgrade changes, in numbers** (`STAT`), and make tools different in kind: the broom cuts crust, the vacuum clears loose dust from far away, Blast breaks what nothing else can.
 - **Target screen:** 402x874, installed, with 62 px at the top and 34 px at the bottom reserved. Also check 390x664 (Safari with its bars), 320x454, sideways, and iPad. A bug that blocked the tutorial only showed at 664.
 - **Messages:** every message goes in the `#mid` stack. Separate absolutely placed messages always ended up covering each other.
 - **Cards over the play area** must let touches through (`pointer-events:none`), except their buttons.

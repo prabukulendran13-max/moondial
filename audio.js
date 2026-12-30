@@ -25,3 +25,6 @@ export function mute(){on=!on;if(master)master.gain.setTargetAtTime(on?.7:0,ac.c
 export const sleep=h=>{if(ac)(h?ac.suspend():ac.resume()).catch(()=>{})};
 // after a phone call or Siri, iPhones leave sound stopped until the next touch
 export const wakeUp=()=>{if(ac&&ac.state!=='running'&&ac.state!=='closed')ac.resume().catch(()=>{})};
+// a short crackle before a radio voice; nothing for your own thoughts
+export const radio=who=>{if(!who)return;for(let i=0;i<3;i++)setTimeout(()=>tone(1500+Math.random()*900,.05,.03,'square',.002),i*60);setTimeout(()=>tone(880,.12,.04,'sine'),200)};
+export const whale=()=>{const f=150+Math.random()*90;tone(f,2.6,.11,'sine',.5,f*1.7);setTimeout(()=>tone(f*1.7,2.2,.08,'sine',.3,f*.8),2100)};
