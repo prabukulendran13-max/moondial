@@ -40,6 +40,8 @@ Phone-first 3D game, played from a Home Screen icon. Pushing to `main` publishes
 - **Thumbs start at the very edge of the screen.** Full speed left has to work from there.
 - **Every upgrade must be felt, so measure it.** `clean()` took a speed but nobody multiplied it by `dt`, so all dust cleared in one frame and Harder bristles and Spin motor did almost nothing. Rates are now per second (`*dt`). `break.cjs h` compares kg swept with and without each upgrade, and at 30, 60 and 120 frames a second. Run it after any change to rates.
 - **A full tank changes what the broom does.** It stops clearing, so it must lie on top of the dust, not at floor level inside it.
+- **Helpers must look like they have a plan.** Drones picked random spots, which reads as broken even though the amount cleaned was the same. They now sweep lanes along the rings, one section at a time (`lane()`, `pick()`), and `break.cjs g` measures it from the dust alone.
+- **A name must say what the thing does.** "Thump" was read as "thumb". It is now Blast. Player texts never say "thumb".
 - It ran at a steady 60 frames a second in Low Power Mode and used about 2% battery in 8 minutes, screen recording included.
 
 ## Test mistakes to avoid
