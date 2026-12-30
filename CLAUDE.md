@@ -38,6 +38,8 @@ Phone-first 3D game, played from a Home Screen icon. Pushing to `main` publishes
 - **The shop opens on what you can afford.** The player scrolled to the very bottom to find the one thing within budget. The list keeps its order until the shop is closed, so a second tap never buys something else.
 - **Explain at the moment it goes wrong.** The jetpack tip was tapped away in a second and the jetpack was never used. A short tap on Jump now says to keep holding.
 - **Thumbs start at the very edge of the screen.** Full speed left has to work from there.
+- **Every upgrade must be felt, so measure it.** `clean()` took a speed but nobody multiplied it by `dt`, so all dust cleared in one frame and Harder bristles and Spin motor did almost nothing. Rates are now per second (`*dt`). `break.cjs h` compares kg swept with and without each upgrade, and at 30, 60 and 120 frames a second. Run it after any change to rates.
+- **A full tank changes what the broom does.** It stops clearing, so it must lie on top of the dust, not at floor level inside it.
 - It ran at a steady 60 frames a second in Low Power Mode and used about 2% battery in 8 minutes, screen recording included.
 
 ## Test mistakes to avoid
@@ -46,5 +48,6 @@ Phone-first 3D game, played from a Home Screen icon. Pushing to `main` publishes
 - Stopped tests can leave servers running on old files. Each test starts its own server on a free port.
 - Give long recordings a copy of the files (`ROOT=...`), or edits made meanwhile change the test.
 - Parallel runs must not share temp files. Three photo runs once overwrote each other and looked fine.
-- A test for a fault must fail on the old version first. One leg-collision test passed on both.
+- A test for a fault must fail on the old version first. One leg-collision test passed on both. So did the first test for the broom in the dust, because the test player stood on the dust and not on clean floor.
+- Refill dust with `W.fill()`, not by writing to `W.dust`. The game keeps its own count (`W.left`) and dissolves a section it thinks is finished.
 - Check that the bot is playing. It once stood still for two minutes with a clean log.

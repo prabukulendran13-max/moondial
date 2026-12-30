@@ -7,7 +7,7 @@ export const oldRankXP=r=>Math.round(70*Math.pow(r,1.85));
 export const UPS=[
  {id:'width',g:'Brush',n:'Wider brush',d:'Sweep a broader path with every pass. Widens the vacuum too.',c:[25,70,180,520,1600],r:0},
  {id:'grit',g:'Brush',n:'Harder bristles',d:'Cuts tougher crust. Works for every tool you own.',c:[90,380,1300,5200,18000],r:1},
- {id:'power',g:'Brush',n:'Spin motor',d:'Brush and vacuum strip dust faster.',c:[60,200,800,3200],r:1},
+ {id:'power',g:'Brush',n:'Spin motor',d:'Cleans faster. Helps most on crust your bristles are too soft for.',c:[60,200,800,3200],r:1},
  {id:'tank',g:'Suit',n:'Bigger tank',d:'Carry more dust before you have to sell.',c:[30,90,240,800,2600,8500],r:0},
  {id:'boots',g:'Suit',n:'Spring boots',d:'Walk faster and jump higher.',c:[45,160,600,2400],r:0},
  {id:'jet',g:'Suit',n:'Jetpack',d:'Hold Space in the air to fly. Each level adds fuel.',c:[220,900,3600],r:3},
