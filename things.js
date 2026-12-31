@@ -6,11 +6,12 @@ const toy=toyMat({side:C.DoubleSide}),mk=l=>new C.Mesh(merge(l),toy),W='#f6f1e6'
 export const toyMaterial=toy;
 
 // ---- the keeper, 1.7 m tall, mostly helmet
-export function keeper(){const g=new C.Group(),b=new C.Group();g.add(b);b.add(mk([cap(.36,.28,W,at(0,.78,0)),sph(.46,W,at(0,1.36,0),0,24),paint(new C.SphereGeometry(.40,24,16,0,T,0,1.25),'#ffb43c',1,at(0,1.38,-.09,1.02,1.02,1.02,-1.5,0,0)),tor(.33,.06,O,at(0,1.03,0,1,1,1,Math.PI/2)),box(.5,.52,.26,'#dcd6c8',at(0,.86,.36)),box(.12,.40,.06,O,at(-.13,.88,.5)),box(.12,.40,.06,O,at(.13,.88,.5)),cyl(.02,.02,.4,DK,at(.3,1.85,.1)),sph(.07,O,at(.3,2.06,.1))]));
+export function keeper(O='#ff7a3c'){const g=new C.Group(),b=new C.Group();g.add(b);b.add(mk([cap(.36,.28,W,at(0,.78,0)),sph(.46,W,at(0,1.36,0),0,24),paint(new C.SphereGeometry(.40,24,16,0,T,0,1.25),'#ffb43c',1,at(0,1.38,-.09,1.02,1.02,1.02,-1.5,0,0)),tor(.33,.06,O,at(0,1.03,0,1,1,1,Math.PI/2)),box(.5,.52,.26,'#dcd6c8',at(0,.86,.36)),box(.12,.40,.06,O,at(-.13,.88,.5)),box(.12,.40,.06,O,at(.13,.88,.5)),cyl(.02,.02,.4,DK,at(.3,1.85,.1)),sph(.07,O,at(.3,2.06,.1))]));
  const leg=()=>{const h=new C.Group();h.add(mk([cap(.15,.16,W,at(0,-.18,0)),box(.27,.15,.38,O,at(0,-.36,-.05))]));return h},arm=()=>{const h=new C.Group();h.add(mk([cap(.12,.26,W,at(0,-.02,-.22,1,1,1,1.45)),sph(.15,O,at(0,0,-.46))]));return h},l=[leg(),leg(),arm(),arm()];l[0].position.set(-.19,.46,0);l[1].position.set(.19,.46,0);l[2].position.set(-.42,.98,-.06);l[3].position.set(.42,.98,-.06);b.add(...l);
  g.hat=new C.Group();g.hat.position.set(0,1.74,.02);b.add(g.hat);g.pose=(ph,run,push,t)=>{const s=Math.sin(ph),c=Math.cos(ph);l[0].rotation.x=s*.95*run;l[1].rotation.x=-s*.95*run;b.position.y=Math.abs(c)*.12*run;b.rotation.set(-.30*push*run,0,s*.06*run);for(const i of [0,1]){l[2+i].rotation.x=lerp((i?s:-s)*.9*run+1.2,.25+Math.sin(ph*2)*.05,push);l[2+i].rotation.z=(i?-1:1)*(1-push)*.15}if(run<.05)b.position.y+=Math.sin(t*2.2)*.015};
  g.kick=k=>{const s=Math.sin(k*Math.PI);l[1].rotation.x=-1.9*s+.6*(1-k)*s;b.rotation.x=.34*s;b.position.y+=.16*s;l[2].rotation.x=-1.1*s;l[3].rotation.x=1.3*s};
- g.wave=t=>{l[3].rotation.x=2.9;l[3].rotation.z=Math.sin(t*9)*.45;b.position.y=Math.abs(Math.sin(t*4.5))*.18;b.rotation.x=0};return g}
+ g.sit=t=>{l[0].rotation.x=l[1].rotation.x=1.5;b.position.y=-.34;b.rotation.set(.12+Math.sin(t*1.1)*.04,0,Math.sin(t*.7)*.05);l[2].rotation.x=1.15;l[3].rotation.x=1.35};
+ g.wave=t=>{l[0].rotation.x=l[1].rotation.x=0;l[3].rotation.x=2.9;l[3].rotation.z=Math.sin(t*9)*.45;b.position.y=Math.abs(Math.sin(t*4.5))*.18;b.rotation.x=0};return g}
 
 // ---- the ball
 const ballGeo=(()=>{const g=new C.IcosahedronGeometry(1,18),p=g.attributes.position,v=new C.Vector3(),n=(x,y,z)=>Math.sin(x*5.1+y*3.3)*Math.sin(y*4.7+z*2.9)*Math.sin(z*5.3+x*3.7);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.075*n(v.x,v.y,v.z)+.03*n(v.x*2.7,v.y*2.7,v.z*2.7);p.setXYZ(i,v.x*k,v.y*k,v.z*k)}g.computeVertexNormals();
