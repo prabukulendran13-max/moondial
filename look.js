@@ -14,8 +14,8 @@ vec3 sky(vec3 r){vec3 c=mix(uSkA,uSkB,pow(clamp(r.y,0.,1.),.55));float s=max(0.,
 vec3 amb(vec3 n){return mix(uAmA,uAmB,n.y*.5+.5);}
 float balls(vec3 p){float s=1.;for(int i=0;i<${SN};i++){vec4 b=uS[i];if(b.w<=0.)continue;vec3 o=b.xyz-p;float t=dot(o,uSun);if(t>-b.w){float d=length(o-uSun*t);s=min(s,smoothstep(b.w*.72,b.w*1.12+max(0.,t)*.10,d));}}return s;}
 vec3 dustCol(vec3 p,vec3 n,vec3 V,float sh,float ao,float grain){float nl=max(0.,dot(n,uSun)),wr=max(0.,(dot(n,uSun)+.4)/1.4);vec3 c=uDust*(.90+.16*grain);return c*(uSunC*mix(nl,wr,.55)*mix(.06,1.,sh)*.62+amb(n)*ao*.72+pool(p,n)*.8);}
-vec3 enamel(vec3 c,vec3 n,vec3 V,float sh,float ao,float gold){float nl=max(0.,dot(n,uSun));vec3 r=reflect(-V,n);float fr=.045+.955*pow(1.-max(0.,dot(n,V)),5.),sp=max(0.,dot(r,uSun));vec3 lit=uSunC*nl*mix(.05,1.,sh);
- vec3 e=c*(lit*.72+amb(n)*ao*.95)+sky(r)*fr*mix(.55,1.,sh)*ao+vec3(1.,.9,.7)*(pow(sp,70.)*1.1*(1.-.93*smoothstep(.95,.995,n.y))+pow(sp,700.)*1.6)*sh;/* flat floor keeps only a small glint: a wide one looks like dust */
+vec3 enamel(vec3 c,vec3 n,vec3 V,float sh,float ao,float gold){float nl=max(0.,dot(n,uSun));vec3 r=reflect(-V,n);float fr=.045+.955*pow(1.-max(0.,dot(n,V)),5.),sp=max(0.,dot(r,uSun));vec3 lit=uSunC*nl*mix(.05,1.,sh);float fl=smoothstep(.95,.995,n.y);vec3 sk=min(sky(r),vec3(mix(9.,.75,fl)));/* flat floor never mirrors the sun: a white patch looks like dust */
+ vec3 e=c*(lit*.72+amb(n)*ao*.95)+sk*fr*mix(.55,1.,sh)*ao+vec3(1.,.9,.7)*(pow(sp,70.)*1.1+pow(sp,700.)*3.)*sh*(1.-.96*fl);
  vec3 g=vec3(1.,.55,.10)*(sky(r)*1.1*ao+lit*.42+amb(n)*.45*ao)+vec3(1.,.74,.36)*pow(sp,34.)*sh*1.1;return mix(e,g,gold);}
 `;
 const V=`varying vec3 vW,vN,vC;varying float vG;`;
