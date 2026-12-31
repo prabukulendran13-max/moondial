@@ -26,7 +26,7 @@ fragmentShader:LOOK+`uniform sampler2D uA,uQ,uC,uL,uC0;uniform float uW,uR,uDark
 void main(){vec2 p=vW.xz,t=p/uW+.5;float l=length(p);vec4 q=texture2D(uQ,t),a=texture2D(uA,t);vec4 gr=texture2D(uN,p*.21);float c=a.g*step(l,uR-.05);vec3 n=vec3(q.x,0.,q.y);n.y=sqrt(max(.02,1.-dot(n,n)));vec3 V=normalize(cameraPosition-vW);
  float bs=balls(vW),sh=q.z*bs,ao=q.w;vec3 nd=normalize(n+vec3(gr.b-.5,0.,gr.g-.5)*.34);vec3 dust=dustCol(vW,nd,V,sh,ao,gr.b);
  float sp=step(.988,texture2D(uN,p*.5).a);dust+=sp*sh*vec3(1.,.9,.7)*pow(max(0.,sin(uT*.7+gr.r*90.+dot(V,vec3(9.)))),12.)*.9;
- vec3 ec=mix(texture2D(uC,t),texture2D(uC0,t),uBare).rgb;float ln=texture2D(uL,t).r*max(1.-uBare,step(uR-1.4,l));vec3 en=enamel(ec,n,V,sh,ao,ln);float aw=clamp(vA,0.,1.);en+=ec*aw*(.10+uDark*.9)+max(0.,vA-1.)*vec3(1.,.8,.45)*.7;
+ vec3 ec=mix(texture2D(uC,t),texture2D(uC0,t),uBare).rgb;float ln=texture2D(uL,t).r*max(1.-uBare,step(uR-1.4,l));vec3 en=enamel(ec,n,V,sh,ao,ln);float aw=clamp(vA,0.,1.);en+=ec*(pool(vW,n)*.7+aw*.10+uDark*(.42+.75*aw+.10*sin(uT*1.3+p.x*.25+p.y*.2)))+max(0.,vA-1.)*vec3(1.,.8,.45)*.7;
  float tr=0.;for(int i=0;i<9;i++){vec2 d=p-uTr[i].xy;tr=max(tr,uTr[i].w*exp(-dot(d,d)/(uTr[i].z*uTr[i].z)));}en+=tr*(ln*vec3(1.6,1.0,.34)+ec*.42);
  vec3 col=mix(en,dust,c);float ed=c*(1.-c)*4.;col*=1.-ed*.22;float w=length(p-uRing.xy)-uRing.z;col+=uRing.w*exp(-w*w*2.2)*vec3(1.,.8,.5);
  gl_FragColor=vec4(col,1.);
