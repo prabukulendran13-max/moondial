@@ -10,8 +10,8 @@ const A=rt(),B=rt(),cam=new C.OrthographicCamera();
 const u={uB:{value:null},uD:{value:null},uP:{value:null},uC:{value:null},uL:{value:null},uA:{value:A.texture},uQ:{value:B.texture},uW:{value:30},uR:{value:15},uE:{value:1/512},uDone:{value:new Float32Array(32)},uPop:{value:new C.Vector2(-1,0)},uRing:{value:new C.Vector4(0,0,0,0)},uTr:{value:Array.from({length:9},()=>new C.Vector4())},uDark:{value:0},uBare:{value:0},uC0:{value:null},...U};
 // heights: r height, g how much dust colour, b how awake the part below is
 const pa=fsq(u,`varying vec2 vU;uniform sampler2D uB,uD,uP,uN;uniform float uE,uW,uR,uBare,uDone[32];uniform vec2 uPop;
-void main(){vec2 t=vU,p=(t-.5)*uW;vec4 n=texture2D(uN,p*.045),m=texture2D(uN,p*.013);float e=uE*1.1,d=(texture2D(uD,t).r*2.+texture2D(uD,t+vec2(e,0.)).r+texture2D(uD,t-vec2(e,0.)).r+texture2D(uD,t+vec2(0.,e)).r+texture2D(uD,t-vec2(0.,e)).r)/6.;
- vec2 b=texture2D(uB,t).rg*(1.-uBare);float c=smoothstep(.34,.60,d+(n.g-.5)*.42*step(.01,d)),w=smoothstep(.08,.92,d+(n.g-.5)*.3*step(.01,d));float id=floor(texture2D(uP,t).r*255.+.5),a=0.;if(id<32.){a=uDone[int(id)];if(id==uPop.x)a+=uPop.y;}
+void main(){vec2 t=vU,p=(t-.5)*uW;vec4 n=texture2D(uN,p*.045),m=texture2D(uN,p*.013);float e=uE*1.1,f=uE*2.1,d=(texture2D(uD,t).r*2.+texture2D(uD,t+vec2(e,0.)).r+texture2D(uD,t-vec2(e,0.)).r+texture2D(uD,t+vec2(0.,e)).r+texture2D(uD,t-vec2(0.,e)).r)/6.,dw=(d*6.+texture2D(uD,t+vec2(f,f)).r+texture2D(uD,t+vec2(-f,f)).r+texture2D(uD,t+vec2(f,-f)).r+texture2D(uD,t-vec2(f,f)).r+texture2D(uD,t+vec2(f*1.4,0.)).r+texture2D(uD,t-vec2(f*1.4,0.)).r+texture2D(uD,t+vec2(0.,f*1.4)).r+texture2D(uD,t-vec2(0.,f*1.4)).r)/14.;
+ /* walls a little less steep than the mesh is fine, or they get teeth */float k=.21/uW;vec2 b=texture2D(uB,t).rg;b.r=(b.r*2.+texture2D(uB,t+vec2(k,0.)).r+texture2D(uB,t-vec2(k,0.)).r+texture2D(uB,t+vec2(0.,k)).r+texture2D(uB,t-vec2(0.,k)).r+texture2D(uB,t+vec2(k,k)*.7).r+texture2D(uB,t-vec2(k,k)*.7).r+texture2D(uB,t+vec2(k,-k)*.7).r+texture2D(uB,t+vec2(-k,k)*.7).r)*.1;b*=1.-uBare;float c=smoothstep(.34,.60,d+(n.g-.5)*.42*step(.01,d)),w=smoothstep(.10,.90,dw+(n.g-.5)*.22*step(.01,d));float id=floor(texture2D(uP,t).r*255.+.5),a=0.;if(id<32.){a=uDone[int(id)];if(id==uPop.x)a+=uPop.y;}
  gl_FragColor=vec4(mix(b.r,b.g+(n.g-.5)*.16+(m.r-.5)*.3*smoothstep(.15,.9,b.g),w),c,a*(1.-c),1.);}`);
 // slopes, shade and shelter
 const pb=fsq(u,`varying vec2 vU;uniform sampler2D uA;uniform float uW;uniform vec3 uSun;
@@ -20,15 +20,15 @@ void main(){float x=1./${RES}.;vec2 t=vU;float h=texture2D(uA,t).r,m=uW*x;float 
  float o=0.;for(int i=0;i<8;i++){float a=float(i)*.785;vec2 v=vec2(cos(a),sin(a));o+=max(0.,texture2D(uA,t+v*.35/uW).r-h)*.8+max(0.,texture2D(uA,t+v*.95/uW).r-h)*.42;}
  gl_FragColor=vec4(n.x,n.z,smoothstep(0.,1.,clamp(sh,0.,1.)),clamp(1.-o*.17,.25,1.));}`);
 const seg=340,g=new C.PlaneGeometry(2,2,seg,seg);g.rotateX(-Math.PI/2);
-const mat=new C.ShaderMaterial({uniforms:u,vertexShader:`uniform sampler2D uA;uniform float uW,uT,uR;varying vec3 vW;varying float vA;
-void main(){vec3 w=position*uR*1.002;float l=length(w.xz);if(l>uR)w.xz*=uR/l;vec4 a=texture2D(uA,w.xz/uW+.5);w.y=a.r*(1.+a.b*.05*sin(uT*2.1+w.z*.12))+max(0.,a.b-1.)*a.r*.6;w.y*=smoothstep(uR,uR-.35,length(w.xz));vW=w;vA=a.b;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+const mat=new C.ShaderMaterial({uniforms:u,vertexShader:`uniform sampler2D uA;uniform float uW,uT,uR,uBare;varying vec3 vW;varying float vA;
+void main(){vec3 w=position*uR*1.002;float l=length(w.xz);if(l>uR)w.xz*=uR/l;vec4 a=texture2D(uA,w.xz/uW+.5);w.y=a.r*(1.+(.022*sin(uT*1.05)+a.b*.075*sin(uT*2.6+w.z*.22+w.x*.13))*(1.-uBare))+max(0.,a.b-1.)*(.35+a.r*.35);w.y*=smoothstep(uR,uR-.35,length(w.xz));vW=w;vA=a.b;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
 fragmentShader:LOOK+`uniform sampler2D uA,uQ,uC,uL,uC0;uniform float uW,uR,uDark,uBare;uniform vec4 uRing,uTr[9];varying vec3 vW;varying float vA;
 void main(){vec2 p=vW.xz,t=p/uW+.5;float l=length(p);vec4 q=texture2D(uQ,t),a=texture2D(uA,t);vec4 gr=texture2D(uN,p*.21);float c=a.g*step(l,uR-.05);vec3 n=vec3(q.x,0.,q.y);n.y=sqrt(max(.02,1.-dot(n,n)));vec3 V=normalize(cameraPosition-vW);
  float bs=balls(vW),sh=q.z*bs,ao=q.w;vec3 nd=normalize(n+vec3(gr.b-.5,0.,gr.g-.5)*.34);vec3 dust=dustCol(vW,nd,V,sh,ao,gr.b);
  float sp=step(.988,texture2D(uN,p*.5).a);dust+=sp*sh*vec3(1.,.9,.7)*pow(max(0.,sin(uT*.7+gr.r*90.+dot(V,vec3(9.)))),12.)*.9;
- vec3 ec=mix(texture2D(uC,t),texture2D(uC0,t),uBare).rgb;float ln=texture2D(uL,t).r*max(1.-uBare,step(uR-1.4,l));vec3 en=enamel(ec,n,V,sh,ao,ln);float aw=clamp(vA,0.,1.);en+=ec*(pool(vW,n)*.7+aw*.10+uDark*(.42+.75*aw+.10*sin(uT*1.3+p.x*.25+p.y*.2)))+max(0.,vA-1.)*vec3(1.,.8,.45)*.7;
+ vec3 ec=mix(texture2D(uC,t),texture2D(uC0,t),uBare).rgb;float ln=texture2D(uL,t).r*max(1.-uBare,step(uR-1.4,l));vec3 en=enamel(ec,n,V,sh,ao,ln);float aw=clamp(vA,0.,1.);en+=ec*(pool(vW,n)*.7+aw*.10+uDark*(.42+.75*aw+.10*sin(uT*1.3+p.x*.25+p.y*.2)))+max(0.,vA-1.)*ec*.55;
  float tr=0.;for(int i=0;i<9;i++){vec2 d=p-uTr[i].xy;tr=max(tr,uTr[i].w*exp(-dot(d,d)/(uTr[i].z*uTr[i].z)));}en+=tr*(ln*vec3(1.6,1.0,.34)+ec*.42);
- vec3 col=mix(en,dust,c);float ed=c*(1.-c)*4.;col*=1.-ed*.22;float w=length(p-uRing.xy)-uRing.z;col+=uRing.w*exp(-w*w*2.2)*vec3(1.,.8,.5);
+ vec3 col=mix(en,dust,c);float ed=c*(1.-c)*4.;col*=1.-ed*.22;float w=length(p-uRing.xy)-uRing.z;col=mix(col,vec3(1.,.60,.10)*1.5,min(.95,uRing.w*exp(-w*w*2.2)));
  gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
