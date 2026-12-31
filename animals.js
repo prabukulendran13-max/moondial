@@ -69,8 +69,11 @@ cat:(()=>{const ring=(a0,a1,r,n=9)=>Array.from({length:n},(_,i)=>{const a=(a0+(a
 };
 const turn=p=>p.map(q=>[-q[0],-q[1]]);
 // crab, turtle, ray and whale sleep with their face towards you
+// how big each bed is. They grow from bed to bed; the drawings are scaled to fit
+const BED={crab:16,star:18,jelly:21,turtle:21.5,ray:24,octo:25,whale:29.5,seal:27,penguin:28,walrus:30,narwhal:33,squid:32,horse:30,puff:30,naut:31,hammer:33.5,eel:33,angler:32,lob:34,cat:37};
+for(const [id,R] of Object.entries(BED)){const a=ANIMALS[id],k=R/a.R,m=q=>q.map(v=>v*k),h=1+(k-1)*.55;a.R*=k;a.eyes=a.eyes.map(e=>e.length>3?[e[0]*k,e[1]*k,e[2]*k,e[3]*h]:m(e));if(a.hole)a.hole=m(a.hole);if(a.glow)a.glow=m(a.glow);const seen=new Set();for(const p of a.parts){p.p=p.p.map(m);p.h*=h;if(p.piv&&!seen.has(p.piv)){p.piv=m(p.piv)}if(p.deco)p.deco=p.deco.map(d=>d.r?{...d,x:d.x*k,y:d.y*k,r:d.r*k,ry:d.ry&&d.ry*k}:{...d,p:d.p.map(m)})}}
 for(const a of Object.values(ANIMALS)){if(!a.flip)continue;for(const p of a.parts){p.p=turn(p.p);if(p.piv)p.piv=[-p.piv[0],-p.piv[1]];if(p.deco)p.deco=p.deco.map(d=>d.r?{...d,x:-d.x,y:-d.y}:{...d,p:turn(d.p)})}a.eyes=a.eyes.map(e=>[-e[0],-e[1],...e.slice(2)])}
-ANIMALS.whale.hole=[0,11];// x, z of the blowhole
+ANIMALS.whale.hole=[0,12.5];// x, z of the blowhole
 for(const [id,a] of Object.entries(ANIMALS)){a.id=id;const g=[];a.parts.forEach(p=>{const k=p.grp?a.parts.find(q=>q!==p&&(q.n===p.grp||q.n.endsWith(p.grp)))?.n&&p.grp:p.n,n=p.grp?p.grp[0].toUpperCase()+p.grp.slice(1):p.n;if(!g.includes(n))g.push(n);p.g=g.indexOf(n)});a.groups=g}
 // arms belong to their claws
 for(const a of [ANIMALS.crab,ANIMALS.lob]){const l=a.groups.indexOf('Left claw'),r=a.groups.indexOf('Right claw'),k=a.groups.indexOf('Claw');a.parts.forEach(p=>{if(p.g===k)p.g=p.p[5][0]>0?l:r});a.groups.splice(k,1);a.parts.forEach(p=>{if(p.g>k)p.g--})}

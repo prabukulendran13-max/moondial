@@ -6,10 +6,10 @@ export const noiseTex=(()=>{const n=256,d=new Uint8Array(n*n*4),rnd=(()=>{let s=
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=(y*n+x)*4,v=f.map(q=>q(x,y));d[k]=255*(v[0]*.6+v[1]*.28+v[2]*.12);d[k+1]=255*(v[2]*.6+v[3]*.4);d[k+2]=255*(v[3]*.45+v[4]*.55);d[k+3]=255*rnd()}
  const t=new C.DataTexture(d,n,n);t.wrapS=t.wrapT=C.RepeatWrapping;t.minFilter=C.LinearMipmapLinearFilter;t.magFilter=C.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t})();
 export const SN=16;// things that throw a shadow: x, y, z, radius
-export const U={uN:{value:noiseTex},uT:{value:0},uSun:{value:new C.Vector3(-.66,.62,-.30).normalize()},uSunC:{value:new C.Color(1.9,1.55,1.12)},uAmA:{value:new C.Color('#6a5fb0')},uAmB:{value:new C.Color('#a9a0e0')},uDust:{value:new C.Color('#f3e6cf')},uSkA:{value:new C.Color('#7d5aa8')},uSkB:{value:new C.Color('#141338')},uGlow:{value:0},uPt:{value:new C.Vector4(0,0,0,0)},uPtC:{value:new C.Color(1.5,1.12,.62)},uS:{value:Array.from({length:SN},()=>new C.Vector4(0,-99,0,0))}};
-export const LOOK=`uniform sampler2D uN;uniform float uT,uGlow;uniform vec3 uSun,uSunC,uAmA,uAmB,uDust,uSkA,uSkB;uniform vec4 uS[${SN}],uPt;uniform vec3 uPtC;
+export const U={uN:{value:noiseTex},uT:{value:0},uSun:{value:new C.Vector3(-.66,.62,-.30).normalize()},uSunC:{value:new C.Color(1.9,1.55,1.12)},uAmA:{value:new C.Color('#6a5fb0')},uAmB:{value:new C.Color('#a9a0e0')},uDust:{value:new C.Color('#f3e6cf')},uSkA:{value:new C.Color('#7d5aa8')},uSkB:{value:new C.Color('#141338')},uGlow:{value:0},uPt:{value:new C.Vector4(0,0,0,0)},uPtC:{value:new C.Color(1.5,1.12,.62)},uPtR:{value:1},uS:{value:Array.from({length:SN},()=>new C.Vector4(0,-99,0,0))}};
+export const LOOK=`uniform sampler2D uN;uniform float uT,uGlow;uniform vec3 uSun,uSunC,uAmA,uAmB,uDust,uSkA,uSkB;uniform vec4 uS[${SN}],uPt;uniform vec3 uPtC;uniform float uPtR;
 // a lamp that the keeper carries in the dark
-vec3 pool(vec3 p,vec3 n){if(uPt.w<=0.)return vec3(0.);vec3 d=uPt.xyz-p;float q=dot(d,d);return uPtC*uPt.w*(.35+.65*max(0.,dot(n,d/sqrt(q+.01))))/(1.+q*.035+q*q*.0006);}
+vec3 pool(vec3 p,vec3 n){if(uPt.w<=0.)return vec3(0.);vec3 d=uPt.xyz-p;float q=dot(d,d)*uPtR;return uPtC*uPt.w*(.35+.65*max(0.,dot(n,d/sqrt(q+.01))))/(1.+q*.035+q*q*.0006);}
 vec3 sky(vec3 r){vec3 c=mix(uSkA,uSkB,pow(clamp(r.y,0.,1.),.55));float s=max(0.,dot(r,uSun));c+=vec3(1.,.72,.42)*(pow(s,6.)*.30+pow(s,260.)*7.);float e=dot(r,normalize(vec3(.25,.62,-.74)));c+=vec3(.30,.62,1.)*smoothstep(.90,.985,e)*.8;return c;}
 vec3 amb(vec3 n){return mix(uAmA,uAmB,n.y*.5+.5);}
 float balls(vec3 p){float s=1.;for(int i=0;i<${SN};i++){vec4 b=uS[i];if(b.w<=0.)continue;vec3 o=b.xyz-p;float t=dot(o,uSun);if(t>-b.w){float d=length(o-uSun*t);s=min(s,smoothstep(b.w*.72,b.w*1.12+max(0.,t)*.10,d));}}return s;}
@@ -20,7 +20,7 @@ vec3 enamel(vec3 c,vec3 n,vec3 V,float sh,float ao,float gold){float nl=max(0.,d
 `;
 const V=`varying vec3 vW,vN,vC;varying float vG;`;
 // toys: plain shiny things with a colour per corner. gold: colour attribute alpha below .5
-export function toyMat(o={}){return new C.ShaderMaterial({uniforms:{...U,uF:{value:o.flash||0}},side:o.side??C.FrontSide,vertexShader:`attribute vec4 tint;${V}
+export function toyMat(o={}){return new C.ShaderMaterial({uniforms:{...U,uF:{value:o.flash||0},uWarn:{value:0}},side:o.side??C.FrontSide,vertexShader:`attribute vec4 tint;${V}
 void main(){vec4 p=vec4(position,1.);vec3 n=normal;
 #ifdef USE_INSTANCING
 p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
@@ -29,8 +29,8 @@ vec4 w=modelMatrix*p;vW=w.xyz;vN=mat3(modelMatrix)*n;vC=tint.rgb;vG=1.-tint.a;
 #ifdef USE_INSTANCING_COLOR
 vC*=instanceColor;
 #endif
-gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:LOOK+`uniform float uF;${V}
-void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(!gl_FrontFacing)n=-n;vec3 c=enamel(vC,n,v,1.,.55+.45*clamp(n.y*.5+.75,0.,1.),step(.5,vG));c+=vC*(uF+pool(vW,n)*.8);gl_FragColor=vec4(c,1.);
+gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:LOOK+`uniform float uF,uWarn;${V}
+void main(){vec3 vCC=mix(vC,vec3(1.,.13,.10),uWarn);vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(!gl_FrontFacing)n=-n;vec3 c=enamel(vCC,n,v,1.,.55+.45*clamp(n.y*.5+.75,0.,1.),step(.5,vG));c+=vCC*(uF+uWarn*.45+pool(vW,n)*.8);gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`})}
